@@ -4,12 +4,12 @@
 
 Summary:	SVG rendering library
 Name:		resvg
-Version:	0.47.0
+Version:	0.51.0
 Release:	1
 License:	Apache v2.0 or MIT
 Group:		Libraries
 Source0:	https://github.com/linebender/resvg/releases/download/v%{version}/%{name}-%{version}.tar.xz
-# Source0-md5:	60b8ce21846f8da7f3116fe04017705c
+# Source0-md5:	cec839d92fe0022e0ad4dfafbc8d590a
 URL:		https://github.com/linebender/resvg
 BuildRequires:	cargo
 BuildRequires:	cargo-c
@@ -73,7 +73,7 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %doc LICENSE-MIT README.md
 %{_libdir}/libresvg.so.*.*.*
-%ghost %{_libdir}/libresvg.so.0.47
+%ghost %{_libdir}/libresvg.so.0.51
 
 %files devel
 %defattr(644,root,root,755)
