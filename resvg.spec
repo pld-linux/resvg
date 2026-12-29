@@ -12,6 +12,7 @@ Source0:	https://github.com/linebender/resvg/releases/download/v%{version}/%{nam
 # Source0-md5:	60b8ce21846f8da7f3116fe04017705c
 URL:		https://github.com/linebender/resvg
 BuildRequires:	cargo
+BuildRequires:	cargo-c
 BuildRequires:	rpmbuild(macros) >= 2.050
 BuildRequires:	rust >= 1.87.0
 BuildRequires:	tar >= 1:1.22
@@ -43,15 +44,24 @@ Static resvg library.
 %setup -q
 
 %build
-%cargo_build --frozen -p resvg-capi
+export RUSTFLAGS="%{rpmrustflags}"
+%{__cargo} cbuild -v --offline --release --target %{rust_target} -p resvg-capi \
+	--prefix %{_prefix} \
+	--libdir %{_libdir} \
+	--library-type cdylib \
+	%{?with_static_libs:--library-type staticlib}
 
 %install
 rm -rf $RPM_BUILD_ROOT
 
-install -d $RPM_BUILD_ROOT{%{_libdir},%{_includedir}}
-cp -p %cargo_objdir/libresvg.so $RPM_BUILD_ROOT%{_libdir}
-%{?with_static_libs:cp -p %cargo_objdir/libresvg.a $RPM_BUILD_ROOT%{_libdir}}
-cp -p crates/c-api/resvg.h $RPM_BUILD_ROOT%{_includedir}
+export RUSTFLAGS="%{rpmrustflags}"
+cargo cinstall -v --frozen --release --target %{rust_target} -p resvg-capi \
+	--destdir $RPM_BUILD_ROOT \
+	--prefix %{_prefix} \
+	--includedir %{_includedir} \
+	--libdir %{_libdir} \
+	--library-type cdylib \
+	%{?with_static_libs:--library-type staticlib}
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -62,11 +72,14 @@ rm -rf $RPM_BUILD_ROOT
 %files
 %defattr(644,root,root,755)
 %doc LICENSE-MIT README.md
-%{_libdir}/libresvg.so
+%{_libdir}/libresvg.so.*.*.*
+%ghost %{_libdir}/libresvg.so.0.47
 
 %files devel
 %defattr(644,root,root,755)
-%{_includedir}/resvg.h
+%{_libdir}/libresvg.so
+%{_includedir}/resvg
+%{_pkgconfigdir}/resvg.pc
 
 %if %{with static_libs}
 %files static
